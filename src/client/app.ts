@@ -13,6 +13,8 @@ import {
 const sidebar = document.getElementById("sidebar")!;
 const content = document.getElementById("content")!;
 const overall = document.getElementById("overall")!;
+const progressBar = document.getElementById("progress-bar")!;
+const sidebarBackdrop = document.getElementById("sidebar-backdrop")!;
 
 let toc: Toc = { groups: [] };
 let progress: Progress = loadProgress(localStorage);
@@ -44,6 +46,11 @@ function commit(next: Progress) {
 function toggle(key: string) {
   commit(toggleDone(progress, key));
 }
+function closeSidebar() {
+  document.body.classList.remove("drawer-open");
+  sidebarBackdrop.hidden = true;
+  document.getElementById("menu-toggle")?.setAttribute("aria-expanded", "false");
+}
 
 function buildSidebar() {
   sidebar.replaceChildren();
@@ -61,7 +68,7 @@ function buildSidebar() {
         const box = el("input", { type: "checkbox", "aria-label": `Mark “${s.title}” complete` });
         box.addEventListener("change", () => toggle(key));
         const link = el("a", { href: route(ch.id, s.id) }, s.title);
-        link.addEventListener("click", () => document.body.classList.remove("drawer-open"));
+        link.addEventListener("click", closeSidebar);
         li.append(box, link);
         list.append(li);
       }
@@ -85,6 +92,7 @@ function renderProgress() {
     }
   }
   overall.textContent = `${done} / ${total} sections complete`;
+  progressBar.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
   for (const li of sidebar.querySelectorAll<HTMLLIElement>("li[data-key]")) {
     const isDone = li.dataset.key! in progress.done;
     li.classList.toggle("done", isDone);
@@ -112,8 +120,15 @@ function fetchChapter(id: string): Promise<RenderedChapter | null> {
 }
 
 function setActive(id: string, section: string | null) {
-  for (const li of sidebar.querySelectorAll("li.active")) li.classList.remove("active");
-  if (section) sidebar.querySelector(`li[data-key="${CSS.escape(sectionKey(id, section))}"]`)?.classList.add("active");
+  for (const li of sidebar.querySelectorAll<HTMLLIElement>("li.active")) {
+    li.classList.remove("active");
+    li.removeAttribute("aria-current");
+  }
+  if (section) {
+    const active = sidebar.querySelector<HTMLLIElement>(`li[data-key="${CSS.escape(sectionKey(id, section))}"]`);
+    active?.classList.add("active");
+    active?.setAttribute("aria-current", "location");
+  }
 }
 
 function watchSections(id: string) {
@@ -206,12 +221,21 @@ document.getElementById("reset")!.addEventListener("click", () => {
   if (confirm("Reset all reading progress? This cannot be undone.")) commit(emptyProgress());
 });
 
-document.getElementById("menu-toggle")!.addEventListener("click", (e) => {
-  const open = document.body.classList.toggle("drawer-open");
-  (e.currentTarget as HTMLElement).setAttribute("aria-expanded", String(open));
+document.getElementById("menu-toggle")!.addEventListener("click", () => {
+  const open = !document.body.classList.contains("drawer-open");
+  if (open) {
+    document.body.classList.add("drawer-open");
+    sidebarBackdrop.hidden = false;
+  } else {
+    closeSidebar();
+  }
+  document.getElementById("menu-toggle")!.setAttribute("aria-expanded", String(open));
 });
 
-window.addEventListener("hashchange", () => void onRoute());
+sidebarBackdrop.addEventListener("click", closeSidebar);
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSidebar();
+});
 
 const dataBase = document.documentElement.dataset.dataBase;
 const tocUrl = dataBase ? `${dataBase}/toc.json` : "/api/toc";

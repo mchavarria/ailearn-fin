@@ -7,16 +7,21 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">☰ Contents</button>
-      <span class="brand">finlearn</span>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar">
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">☰ <span>Contents</span></button>
+    <span class="brand">finlearn</span>
+    <div class="progress-summary" aria-live="polite">
       <span id="overall" class="overall">0 / 0 sections complete</span>
-      <button id="reset" type="button" class="reset">Reset progress</button>
-    </header>
-    <div class="layout">
-      <nav id="sidebar" class="sidebar" aria-label="Chapters"></nav>
-      <main id="content" class="content"><p class="muted">Loading…</p></main>
+      <span class="progress-track" aria-hidden="true"><span id="progress-bar"></span></span>
     </div>
-    <script type="module" src="./app.ts"></script>
+    <button id="reset" type="button" class="reset">Reset progress</button>
+  </header>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+  <div class="layout">
+    <nav id="sidebar" class="sidebar" aria-label="Chapters"></nav>
+    <main id="content" class="content" tabindex="-1"><p class="muted">Loading…</p></main>
+  </div>
+  <script type="module" src="./app.ts"></script>
   </body>
 </html>
