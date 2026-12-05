@@ -48,6 +48,7 @@ function toggle(key: string) {
 }
 function closeSidebar() {
   document.body.classList.remove("drawer-open");
+  sidebar.classList.remove("is-open");
   sidebarBackdrop.hidden = true;
   document.getElementById("menu-toggle")?.setAttribute("aria-expanded", "false");
 }
@@ -68,7 +69,13 @@ function buildSidebar() {
         const box = el("input", { type: "checkbox", "aria-label": `Mark “${s.title}” complete` });
         box.addEventListener("change", () => toggle(key));
         const link = el("a", { href: route(ch.id, s.id) }, s.title);
-        link.addEventListener("click", closeSidebar);
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          closeSidebar();
+          const href = link.getAttribute("href")!;
+          if (location.hash === href) void onRoute();
+          else location.hash = href;
+        });
         li.append(box, link);
         list.append(li);
       }
@@ -225,6 +232,7 @@ document.getElementById("menu-toggle")!.addEventListener("click", () => {
   const open = !document.body.classList.contains("drawer-open");
   if (open) {
     document.body.classList.add("drawer-open");
+    sidebar.classList.add("is-open");
     sidebarBackdrop.hidden = false;
   } else {
     closeSidebar();

@@ -198,6 +198,9 @@ a {
 body.drawer-open .sidebar {
   transform: none;
 }
+.sidebar.is-open {
+  transform: none;
+}
 
 .sidebar-backdrop {
   position: fixed;
