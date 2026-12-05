@@ -1,0 +1,1 @@
+trade_id,strategy,ticker,setup,signal_date,entry_date,planned_entry,fill_price,shares,initial_stop,planned_risk,exit_rule,exit_date,exit_price,exit_reason,fees,r_multiple,rule_followed,rule_breach_note,emotion_entry,emotion_exit,earnings_in_hold,notes,data_note

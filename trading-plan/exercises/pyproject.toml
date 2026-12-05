@@ -1,0 +1,19 @@
+[project]
+name = "finlearn-exercises"
+version = "0.1.0"
+description = "Exercises for the quantitative swing-trading learning plan"
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scipy",
+    "statsmodels",
+    "yfinance",
+    "openpyxl",
+    "backtesting",
+    "ipykernel>=7.4.0",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,41 @@
+ticker,name,sector
+AAPL,Apple Inc.,Technology
+MSFT,Microsoft Corp.,Technology
+NVDA,NVIDIA Corp.,Technology
+AMZN,Amazon.com Inc.,Consumer Discretionary
+GOOGL,Alphabet Inc. (Class A),Communication Services
+META,Meta Platforms Inc.,Communication Services
+AVGO,Broadcom Inc.,Technology
+ORCL,Oracle Corp.,Technology
+CRM,Salesforce Inc.,Technology
+ADBE,Adobe Inc.,Technology
+CSCO,Cisco Systems Inc.,Technology
+AMD,Advanced Micro Devices Inc.,Technology
+JPM,JPMorgan Chase & Co.,Financials
+BAC,Bank of America Corp.,Financials
+WFC,Wells Fargo & Co.,Financials
+GS,Goldman Sachs Group Inc.,Financials
+V,Visa Inc.,Financials
+MA,Mastercard Inc.,Financials
+UNH,UnitedHealth Group Inc.,Health Care
+JNJ,Johnson & Johnson,Health Care
+LLY,Eli Lilly and Co.,Health Care
+MRK,Merck & Co. Inc.,Health Care
+ABBV,AbbVie Inc.,Health Care
+PFE,Pfizer Inc.,Health Care
+XOM,Exxon Mobil Corp.,Energy
+CVX,Chevron Corp.,Energy
+COP,ConocoPhillips,Energy
+PG,Procter & Gamble Co.,Consumer Staples
+KO,Coca-Cola Co.,Consumer Staples
+PEP,PepsiCo Inc.,Consumer Staples
+WMT,Walmart Inc.,Consumer Staples
+COST,Costco Wholesale Corp.,Consumer Staples
+HD,Home Depot Inc.,Consumer Discretionary
+MCD,McDonald's Corp.,Consumer Discretionary
+NKE,Nike Inc.,Consumer Discretionary
+CAT,Caterpillar Inc.,Industrials
+HON,Honeywell International Inc.,Industrials
+UNP,Union Pacific Corp.,Industrials
+GE,GE Aerospace,Industrials
+NEE,NextEra Energy Inc.,Utilities

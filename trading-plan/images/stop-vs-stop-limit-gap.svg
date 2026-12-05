@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>A price gap through a stop: stop order fills lower, stop-limit order stays unfilled</title>
+  <rect width="900" height="380" fill="#ffffff"/>
+  <text x="450" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222222">Overnight gap through a stop at $95</text>
+
+  <!-- axes -->
+  <line x1="80" y1="60" x2="80" y2="300" stroke="#888888"/>
+  <line x1="80" y1="300" x2="560" y2="300" stroke="#888888"/>
+  <g font-size="12" fill="#555555" text-anchor="end">
+    <text x="72" y="84">$102</text>
+    <text x="72" y="144">$98</text>
+    <text x="72" y="174">$96</text>
+    <text x="72" y="219">$93</text>
+    <text x="72" y="264">$90</text>
+  </g>
+  <g font-size="12" fill="#555555" text-anchor="middle">
+    <text x="190" y="320">Day 1 (close $97)</text>
+    <text x="420" y="320">Day 2 (opens $90)</text>
+  </g>
+
+  <!-- stop line at $95 (y=189) and stop-limit limit at $94 (y=204) -->
+  <line x1="80" y1="189" x2="560" y2="189" stroke="#2357c6" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <text x="565" y="193" font-size="12" fill="#2357c6">stop trigger $95</text>
+  <line x1="80" y1="204" x2="560" y2="204" stroke="#999999" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="565" y="208" font-size="12" fill="#666666">stop-limit: limit $94</text>
+
+  <!-- day 1 candle: open 100 (y=114), close 97 (y=159), high 101 (y=99), low 96.5 (y=166) -->
+  <line x1="190" y1="99" x2="190" y2="166" stroke="#555555"/>
+  <rect x="170" y="114" width="40" height="45" fill="#cfcfcf" stroke="#555555"/>
+  <!-- day 2 candle: open 90 (y=264), close 91 (y=249), high 92 (y=234), low 89 (y=279) -->
+  <line x1="420" y1="234" x2="420" y2="279" stroke="#555555"/>
+  <rect x="400" y="249" width="40" height="15" fill="#cfcfcf" stroke="#555555"/>
+
+  <!-- gap arrow -->
+  <path d="M215,159 C300,170 330,240 396,262" fill="none" stroke="#555555" stroke-width="1.5"/>
+  <text x="300" y="235" font-size="12" fill="#555555">gap: no trades between $97 and $92</text>
+
+  <!-- fill marker -->
+  <circle cx="400" cy="264" r="6" fill="#2357c6"/>
+
+  <!-- explanation boxes -->
+  <rect x="620" y="60" width="260" height="110" rx="8" fill="#e5edfc" stroke="#2357c6"/>
+  <text x="635" y="85" font-weight="bold" fill="#2357c6">Stop (market) order</text>
+  <text x="635" y="107" font-size="12" fill="#222222">Triggered at the open, becomes a</text>
+  <text x="635" y="123" font-size="12" fill="#222222">market order and fills near $90:</text>
+  <text x="635" y="139" font-size="12" fill="#222222">$5 below the stop. You are out,</text>
+  <text x="635" y="155" font-size="12" fill="#222222">but the loss is bigger than 1R.</text>
+
+  <rect x="620" y="190" width="260" height="110" rx="8" fill="#f2f2f2" stroke="#888888"/>
+  <text x="635" y="215" font-weight="bold" fill="#222222">Stop-limit order (limit $94)</text>
+  <text x="635" y="237" font-size="12" fill="#222222">Triggered, becomes a limit order</text>
+  <text x="635" y="253" font-size="12" fill="#222222">to sell at $94 or better. Price is</text>
+  <text x="635" y="269" font-size="12" fill="#222222">below $94, so it does NOT fill:</text>
+  <text x="635" y="285" font-size="12" fill="#222222">you still hold, and losses can grow.</text>
+
+  <text x="80" y="355" font-size="12" fill="#555555">Illustrative numbers. A stop does not guarantee the exit price; a stop-limit does not guarantee an exit at all.</text>
+</svg>

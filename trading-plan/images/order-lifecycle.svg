@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>How a stock order travels: trader, broker, venue, clearing, settlement</title>
+  <rect width="900" height="330" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+  </defs>
+  <text x="450" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222222">How a stock order travels</text>
+
+  <g fill="#f2f2f2" stroke="#888888" stroke-width="1.5">
+    <rect x="20" y="70" width="140" height="80" rx="8"/>
+    <rect x="200" y="70" width="140" height="80" rx="8"/>
+    <rect x="380" y="70" width="160" height="80" rx="8" fill="#e5edfc" stroke="#2357c6"/>
+    <rect x="580" y="70" width="140" height="80" rx="8"/>
+    <rect x="760" y="70" width="120" height="80" rx="8"/>
+  </g>
+
+  <g text-anchor="middle" fill="#222222">
+    <text x="90" y="105" font-weight="bold">You</text>
+    <text x="90" y="125" font-size="12">order: buy 10 XYZ,</text>
+    <text x="90" y="140" font-size="12">limit $50.25, DAY</text>
+    <text x="270" y="105" font-weight="bold">Broker</text>
+    <text x="270" y="125" font-size="12">checks cash and risk,</text>
+    <text x="270" y="140" font-size="12">routes the order</text>
+    <text x="460" y="100" font-weight="bold" fill="#2357c6">Execution venue</text>
+    <text x="460" y="120" font-size="12">exchange, other venue</text>
+    <text x="460" y="135" font-size="12">or market maker:</text>
+    <text x="460" y="150" font-size="12" dy="-2">matched with a seller</text>
+    <text x="650" y="105" font-weight="bold">Clearing</text>
+    <text x="650" y="125" font-size="12">clearing house nets</text>
+    <text x="650" y="140" font-size="12">and guarantees trades</text>
+    <text x="820" y="105" font-weight="bold">Settlement</text>
+    <text x="820" y="125" font-size="12">cash ↔ shares</text>
+    <text x="820" y="140" font-size="12">US: T+1</text>
+  </g>
+
+  <g stroke="#555555" stroke-width="1.8" marker-end="url(#arrow)">
+    <line x1="160" y1="110" x2="196" y2="110"/>
+    <line x1="340" y1="110" x2="376" y2="110"/>
+    <line x1="540" y1="110" x2="576" y2="110"/>
+    <line x1="720" y1="110" x2="756" y2="110"/>
+  </g>
+
+  <path d="M460,150 C460,230 90,230 90,154" fill="none" stroke="#2357c6" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="275" y="222" text-anchor="middle" font-size="12" fill="#2357c6">fill report: price, quantity, time (seconds)</text>
+
+  <g font-size="12" fill="#555555">
+    <text x="20" y="270">Trade date (T): you see the fill at once, but ownership changes only at settlement.</text>
+    <text x="20" y="290">T+1: one business day later, cash and shares are exchanged. Holidays push settlement back.</text>
+    <text x="20" y="310">Each hop adds possible costs: spread, commission, FX conversion, and slippage versus the price you expected.</text>
+  </g>
+</svg>

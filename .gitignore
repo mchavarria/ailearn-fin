@@ -1,0 +1,7 @@
+node_modules/
+trading-plan/exercises/.venv/
+trading-plan/exercises/data/cache/
+trading-plan/exercises/output/
+__pycache__/
+.DS_Store
+dist/
