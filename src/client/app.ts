@@ -67,14 +67,16 @@ function buildSidebar() {
         const key = sectionKey(ch.id, s.id);
         const li = el("li", { "data-key": key });
         const box = el("input", { type: "checkbox", "aria-label": `Mark “${s.title}” complete` });
-        box.addEventListener("change", () => toggle(key));
         const link = el("a", { href: route(ch.id, s.id) }, s.title);
         link.addEventListener("click", (event) => {
           event.preventDefault();
           closeSidebar();
           const href = link.getAttribute("href")!;
           if (location.hash === href) void onRoute();
-          else location.hash = href;
+          else {
+            history.pushState(null, "", href);
+            void onRoute();
+          }
         });
         li.append(box, link);
         list.append(li);
@@ -239,11 +241,12 @@ document.getElementById("menu-toggle")!.addEventListener("click", () => {
   }
   document.getElementById("menu-toggle")!.setAttribute("aria-expanded", String(open));
 });
-
 sidebarBackdrop.addEventListener("click", closeSidebar);
 window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeSidebar();
 });
+window.addEventListener("hashchange", () => void onRoute());
+window.addEventListener("popstate", () => void onRoute());
 
 const dataBase = document.documentElement.dataset.dataBase;
 const tocUrl = dataBase ? `${dataBase}/toc.json` : "/api/toc";
