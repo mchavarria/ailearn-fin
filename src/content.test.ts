@@ -2,11 +2,13 @@ import { describe, expect, test } from "bun:test";
 import path from "node:path";
 import { loadToc, renderChapter, resolveContentPath } from "./content.ts";
 
-const root = path.join(import.meta.dir, "__fixtures__/plan");
+const root = path.join(import.meta.dir, "__fixtures__/course");
+const opts = { root, chapterDir: "02_chapters", title: "Fixture course", storageKey: "fixture:progress:v1" };
 
 describe("loadToc", () => {
   test("groups files in fixed order and skips generated output", async () => {
-    const toc = await loadToc(root);
+    const toc = await loadToc(opts);
+    expect(toc.title).toBe("Fixture course");
     expect(toc.groups.map((g) => g.title)).toEqual(["Start here", "Chapters", "Reference"]);
     expect(toc.groups.map((g) => g.chapters.map((c) => c.id))).toEqual([
       ["00_README_and_assumptions"],
@@ -16,7 +18,7 @@ describe("loadToc", () => {
   });
 
   test("extracts h2 sections with deduplicated ids and decoded titles", async () => {
-    const toc = await loadToc(root);
+    const toc = await loadToc(opts);
     const ch = toc.groups[1]!.chapters[0]!;
     expect(ch.title).toBe("Chapter 1 — X");
     expect(ch.sections.map((s) => s.id)).toEqual(["overview", "lesson-1-a-b", "lesson-1-a-b-1"]);

@@ -1,13 +1,13 @@
 import path from "node:path";
 
-export const CONTENT_ROOT = path.resolve(import.meta.dir, "../trading-plan");
-
 export type Section = { id: string; title: string };
 export type ChapterMeta = { id: string; path: string; title: string; sections: Section[] };
 export type GroupTitle = "Start here" | "Chapters" | "Reference";
-export type Toc = { groups: { title: GroupTitle; chapters: ChapterMeta[] }[] };
+export type Toc = { title: string; storageKey: string; groups: { title: GroupTitle; chapters: ChapterMeta[] }[] };
+export type ContentOptions = { root: string; chapterDir: string; title: string; storageKey: string };
 export type RenderedChapter = { id: string; title: string; html: string };
 
+/** Generated or bulky folders inside the content root that must never appear in the reader. */
 const EXCLUDED_PREFIXES = ["exercises/.venv/", "exercises/output/", "exercises/data/"];
 const H2_RE = /<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g;
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
@@ -25,9 +25,9 @@ async function listMarkdown(root: string): Promise<string[]> {
   return files.sort();
 }
 
-function groupOf(rel: string): GroupTitle {
+function groupOf(rel: string, chapterDir: string): GroupTitle {
   if (/^0[01]_/.test(rel)) return "Start here";
-  if (rel.startsWith("02_chapters/")) return "Chapters";
+  if (rel.startsWith(`${chapterDir}/`)) return "Chapters";
   return "Reference";
 }
 
@@ -50,22 +50,18 @@ function sectionsOf(html: string): Section[] {
 
 const idOf = (rel: string) => rel.replace(/\.md$/, "");
 
-export async function loadToc(root = CONTENT_ROOT): Promise<Toc> {
+export async function loadToc(opts: ContentOptions): Promise<Toc> {
   const order: GroupTitle[] = ["Start here", "Chapters", "Reference"];
   const groups = order.map((title) => ({ title, chapters: [] as ChapterMeta[] }));
-  for (const rel of await listMarkdown(root)) {
-    const md = await Bun.file(path.join(root, rel)).text();
+  for (const rel of await listMarkdown(opts.root)) {
+    const md = await Bun.file(path.join(opts.root, rel)).text();
     const meta: ChapterMeta = { id: idOf(rel), path: rel, title: titleOf(md, rel), sections: sectionsOf(renderMarkdown(md)) };
-    groups[order.indexOf(groupOf(rel))]!.chapters.push(meta);
+    groups[order.indexOf(groupOf(rel, opts.chapterDir))]!.chapters.push(meta);
   }
-  return { groups };
+  return { title: opts.title, storageKey: opts.storageKey, groups };
 }
 
-export async function renderChapter(
-  id: string,
-  root = CONTENT_ROOT,
-  assetBase = "/files",
-): Promise<RenderedChapter | null> {
+export async function renderChapter(id: string, root: string, assetBase = "/files"): Promise<RenderedChapter | null> {
   const files = await listMarkdown(root);
   const rel = `${id}.md`;
   if (!files.includes(rel)) return null;

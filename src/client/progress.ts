@@ -1,5 +1,3 @@
-export const STORAGE_KEY = "finlearn:progress:v1";
-
 export type Section = { id: string; title: string };
 export type Progress = {
   version: 1;
@@ -57,10 +55,11 @@ export function chapterCount(p: Progress, ch: { id: string; sections: Section[] 
   return { done, total: ch.sections.length };
 }
 
-export function loadProgress(storage: Pick<Storage, "getItem">): Progress {
-  return parseProgress(storage.getItem(STORAGE_KEY));
+/** `key` comes from course.config.json `storageKey`; changing it orphans saved progress. */
+export function loadProgress(storage: Pick<Storage, "getItem">, key: string): Progress {
+  return parseProgress(storage.getItem(key));
 }
 
-export function saveProgress(storage: Pick<Storage, "setItem">, p: Progress): void {
-  storage.setItem(STORAGE_KEY, JSON.stringify(p));
+export function saveProgress(storage: Pick<Storage, "setItem">, key: string, p: Progress): void {
+  storage.setItem(key, JSON.stringify(p));
 }

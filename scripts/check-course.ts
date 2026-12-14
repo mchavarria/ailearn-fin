@@ -1,37 +1,26 @@
 #!/usr/bin/env bun
 /**
- * Automated brief §14 checks over trading-plan/. Exits 1 on any error.
- * Usage: bun scripts/check-plan.ts [--json] [--root <dir>]
+ * Structural quality checks over the course content. Exits 1 on any error.
+ * Every rule is driven by course.config.json (see the skill's references/site-template.md).
+ * Usage: bun scripts/check-course.ts [--json] [--root <project dir>]
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { loadConfig } from "../src/config.ts";
 
 const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const rootArg = args.indexOf("--root");
-const ROOT = path.resolve(rootArg >= 0 ? args[rootArg + 1]! : path.join(import.meta.dir, "../trading-plan"));
+const PROJECT = path.resolve(rootArg >= 0 ? args[rootArg + 1]! : path.join(import.meta.dir, ".."));
+const cfg = await loadConfig(PROJECT);
+const ROOT = path.resolve(PROJECT, cfg.contentDir);
 
-const START = Date.UTC(2026, 10, 18); // 2026-11-18, lesson 1
-const LESSONS = 70;
-const PER_CHAPTER = 7;
-const CHAPTER_CAP = 660;
-const POSITION_CAP = (pos: number) => (pos <= 5 ? 90 : pos === 6 ? 180 : 30);
-const REQUIRED_LABELS = [
-  "**Objective:**",
-  "**Learning outcomes:**",
-  "**Difficulty:**",
-  "**Notes (",
-  "**Read (",
-  "**Watch / Listen (",
-  "**Exercise (",
-  "**Trading practice (",
-  "**Journal prompt (",
-  "**Total time:**",
-  "**Sources verified on:**",
-  "**Suggested date:**",
-];
+const LESSONS = cfg.chapters * cfg.lessonsPerChapter;
+const START = cfg.startDate ? Date.parse(`${cfg.startDate}T00:00:00Z`) : null;
 const TIME_LABEL_RE = /\*\*([^*]+?) \((optional, )?≈ (\d+) min\):\*\*/g;
-const ID_RE = /\b(BK|PA|OF|CO|TL|PF|AV)-\d{2}\b/g;
+const PREFIX = cfg.idPrefixes.join("|");
+const ID_RE = new RegExp(`\\b(${PREFIX})-\\d{2}\\b`, "g");
+const ID_EXACT = new RegExp(`^(${PREFIX})-\\d{2}$`);
 const NO_RESOURCE = "none — no verified resource";
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -61,37 +50,31 @@ function parseCatalog(md: string): Map<string, string> {
     if (!line.trimStart().startsWith("|")) continue;
     const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
     const id = cells[0]?.replace(/<[^>]*>/g, "").trim() ?? "";
-    if (!/^(BK|PA|OF|CO|TL|PF|AV)-\d{2}$/.test(id)) continue;
+    if (!ID_EXACT.test(id)) continue;
     status.set(id, cells.at(-1)?.replace(/\*/g, "").trim() ?? "");
   }
   return status;
 }
 
-type Lesson = { n: number; title: string; body: string; file: string };
+type Lesson = { n: number; body: string; file: string };
 
 function parseLessons(md: string, file: string): Lesson[] {
-  const lessons: Lesson[] = [];
-  const parts = md.split(/^(?=## )/m);
-  for (const part of parts) {
-    const m = /^## Lesson (\d+) — (.+)$/m.exec(part);
-    if (m && part.startsWith("## Lesson")) lessons.push({ n: Number(m[1]), title: m[2]!.trim(), body: part, file });
-  }
-  return lessons;
-}
-
-function expectedDate(n: number): Date {
-  return new Date(START + (n - 1) * 86_400_000);
+  return md
+    .split(/^(?=## )/m)
+    .map((part) => ({ part, m: /^## Lesson (\d+) — .+$/m.exec(part) }))
+    .filter(({ part, m }) => m && part.startsWith("## Lesson"))
+    .map(({ part, m }) => ({ n: Number(m![1]), body: part, file }));
 }
 
 function checkDate(lesson: Lesson, line: string) {
-  const want = expectedDate(lesson.n);
-  const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(line);
+  if (START === null) return;
+  const want = new Date(START + (lesson.n - 1) * 86_400_000);
   const where = `${lesson.file} Lesson ${lesson.n}`;
-  if (!m) return errors.push(`${where}: cannot parse Suggested date "${line.trim()}"`);
+  const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(line);
+  if (!m) return void errors.push(`${where}: cannot parse Suggested date "${line.trim()}"`);
   const got = Date.UTC(Number(m[3]), MONTHS.indexOf(m[2]!.toLowerCase()), Number(m[1]));
   if (got !== want.getTime()) {
-    errors.push(`${where}: Suggested date ${line.trim()} ≠ expected ${want.toISOString().slice(0, 10)}`);
-    return;
+    return void errors.push(`${where}: Suggested date ${line.trim()} ≠ expected ${want.toISOString().slice(0, 10)}`);
   }
   const wd = /\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\b/i.exec(line);
   if (wd && WEEKDAYS.indexOf(wd[1]!.slice(0, 3).toLowerCase()) !== want.getUTCDay()) {
@@ -99,46 +82,45 @@ function checkDate(lesson: Lesson, line: string) {
   }
 }
 
-function labelLine(body: string, label: string): string | null {
-  const line = body.split("\n").find((l) => l.includes(label));
-  return line ?? null;
-}
+const labelLine = (body: string, label: string) => body.split("\n").find((l) => l.includes(label)) ?? null;
 
 const files = await markdownFiles();
 if (files.length === 0) errors.push(`no markdown files found under ${ROOT}`);
 const texts = new Map<string, string>();
 for (const f of files) texts.set(f, await Bun.file(path.join(ROOT, f)).text());
 
-// Check 4 prerequisites: catalog
-const catalogText = texts.get("04_resources_catalog.md");
-if (!catalogText) errors.push("04_resources_catalog.md missing");
+const catalogText = texts.get(cfg.catalogFile);
+if (!catalogText) errors.push(`${cfg.catalogFile} missing`);
 const catalog = parseCatalog(catalogText ?? "");
 
-// Check 1: chapters & lesson numbering
-const chapterFiles = files.filter((f) => /^02_chapters\/[^/]+\.md$/.test(f));
-if (chapterFiles.length !== 10) errors.push(`expected 10 chapter files in 02_chapters/, found ${chapterFiles.length}`);
+// 1. Chapters and lesson numbering
+const chapterRe = new RegExp(`^${cfg.chapterDir}/[^/]+\\.md$`);
+const chapterFiles = files.filter((f) => chapterRe.test(f));
+if (chapterFiles.length !== cfg.chapters) {
+  errors.push(`expected ${cfg.chapters} chapter files in ${cfg.chapterDir}/, found ${chapterFiles.length}`);
+}
 
 const loCoverage: Record<string, number[]> = {};
-for (let i = 1; i <= 10; i++) loCoverage[`LO${i}`] = [];
+for (let i = 1; i <= cfg.outcomes; i++) loCoverage[`LO${i}`] = [];
 const chapters: { id: string; coreMinutes: number }[] = [];
 const allLessons: Lesson[] = [];
+const requiredLabels = cfg.startDate ? cfg.requiredLabels : cfg.requiredLabels.filter((l) => !l.includes("Suggested date"));
 
 chapterFiles.forEach((file, ci) => {
   const lessons = parseLessons(texts.get(file)!, file);
-  const c = ci + 1;
-  const expected = Array.from({ length: PER_CHAPTER }, (_, k) => PER_CHAPTER * (c - 1) + k + 1);
+  const per = cfg.lessonsPerChapter;
+  const expected = Array.from({ length: per }, (_, k) => per * ci + k + 1);
   const got = lessons.map((l) => l.n);
-  if (got.join(",") !== expected.join(",")) {
-    errors.push(`${file}: lessons [${got.join(", ")}] ≠ expected [${expected.join(", ")}]`);
-  }
+  if (got.join(",") !== expected.join(",")) errors.push(`${file}: lessons [${got.join(", ")}] ≠ expected [${expected.join(", ")}]`);
   let core = 0;
   for (const lesson of lessons) {
     allLessons.push(lesson);
     const where = `${file} Lesson ${lesson.n}`;
-    const pos = ((lesson.n - 1) % PER_CHAPTER) + 1;
-    // Check 2: labels
-    for (const label of REQUIRED_LABELS) if (!lesson.body.includes(label)) errors.push(`${where}: missing label ${label}`);
-    // Check 3: time
+    const pos = ((lesson.n - 1) % per) + 1;
+    const { kind, cap } = cfg.positions[pos - 1]!;
+    // 2. Required labels
+    for (const label of requiredLabels) if (!lesson.body.includes(label)) errors.push(`${where}: missing label ${label}`);
+    // 3. Time budget: sum of non-optional labels before the first ### heading equals Total time
     const header = lesson.body.split(/^### /m)[0]!;
     let sum = 0;
     for (const m of header.matchAll(TIME_LABEL_RE)) if (!m[2]) sum += Number(m[3]);
@@ -147,24 +129,25 @@ chapterFiles.forEach((file, ci) => {
     else {
       const t = Number(total[1]);
       if (t !== sum) errors.push(`${where}: Total time ${t} ≠ sum of core labels ${sum}`);
-      if (t > POSITION_CAP(pos)) errors.push(`${where}: Total time ${t} > cap ${POSITION_CAP(pos)} for position ${pos}`);
+      if (t > cap) errors.push(`${where}: Total time ${t} > cap ${cap} for position ${pos}`);
       core += t;
     }
-    // Check 4: Read line for positions 1–5
+    // 4. Study lessons cite at least one non-optional catalog ID on the Read line
     const read = labelLine(header, "**Read (");
-    if (read && pos <= 5) {
+    if (read && kind === "study") {
       const ids = [...read.matchAll(ID_RE)].map((m) => m[0]);
       if (read.includes(NO_RESOURCE)) warnings.push(`${where}: ${NO_RESOURCE}`);
-      else if (!ids.some((id) => !id.startsWith("AV-"))) errors.push(`${where}: Read line cites no non-AV catalog ID`);
+      else if (!ids.some((id) => !cfg.optionalIdPrefixes.some((p) => id.startsWith(`${p}-`)))) {
+        errors.push(`${where}: Read line cites no required catalog ID`);
+      }
     }
-    // Check 5: LO coverage
-    const lo = labelLine(lesson.body, "**Learning outcomes:**");
-    for (const m of lo?.matchAll(/\bLO(\d+)\b/g) ?? []) loCoverage[`LO${m[1]}`]?.push(lesson.n);
-    // Check 6: date
+    // 5. Learning-outcome coverage
+    for (const m of labelLine(lesson.body, "**Learning outcomes:**")?.matchAll(/\bLO(\d+)\b/g) ?? []) loCoverage[`LO${m[1]}`]?.push(lesson.n);
+    // 6. Suggested date
     const date = labelLine(lesson.body, "**Suggested date:**");
     if (date) checkDate(lesson, date.replace("**Suggested date:**", ""));
   }
-  if (core > CHAPTER_CAP) errors.push(`${file}: core minutes ${core} > ${CHAPTER_CAP}`);
+  if (core > cfg.chapterCap) errors.push(`${file}: core minutes ${core} > ${cfg.chapterCap}`);
   chapters.push({ id: file.replace(/\.md$/, ""), coreMinutes: core });
 });
 
@@ -174,43 +157,38 @@ if (numbers.length !== LESSONS || numbers.some((n, i) => n !== i + 1)) {
 }
 for (const [lo, list] of Object.entries(loCoverage)) if (list.length === 0) errors.push(`${lo} not covered by any lesson`);
 
-// Check 4: IDs exist; chapter IDs Verified
+// 4b. IDs exist in the catalog; chapter files may cite only Verified items
 for (const [file, text] of texts) {
-  if (file === "04_resources_catalog.md") continue;
-  const ids = new Set([...stripCode(text).matchAll(ID_RE)].map((m) => m[0]));
-  for (const id of ids) {
+  if (file === cfg.catalogFile) continue;
+  for (const id of new Set([...stripCode(text).matchAll(ID_RE)].map((m) => m[0]))) {
     const status = catalog.get(id);
-    if (status === undefined) errors.push(`${file}: ${id} not in 04_resources_catalog.md`);
-    else if (file.startsWith("02_chapters/") && status !== "Verified") {
+    if (status === undefined) errors.push(`${file}: ${id} not in ${cfg.catalogFile}`);
+    else if (file.startsWith(`${cfg.chapterDir}/`) && status !== "Verified") {
       errors.push(`${file}: ${id} has status "${status}", chapters may only cite Verified items`);
     }
   }
 }
 
-// Check 7: relative links resolve
+// 7. Relative links resolve to existing files
 const LINK_RE = /!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|(?:href|src)="([^"]+)"/g;
 for (const [file, text] of texts) {
   for (const m of stripCode(text).matchAll(LINK_RE)) {
     const href = (m[1] ?? m[2])!;
     if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("#") || href.startsWith("/")) continue;
     const target = href.split("#")[0]!;
-    let decoded: string;
+    let decoded = target;
     try {
       decoded = decodeURIComponent(target);
-    } catch {
-      decoded = target;
-    }
-    const resolved = path.resolve(ROOT, path.dirname(file), decoded);
-    if (!existsSync(resolved)) errors.push(`${file}: broken link ${href}`);
+    } catch {}
+    if (!existsSync(path.resolve(ROOT, path.dirname(file), decoded))) errors.push(`${file}: broken link ${href}`);
   }
 }
 
 const report = { lessons: allLessons.length, chapters, loCoverage, warnings, errors };
-if (asJson) {
-  console.log(JSON.stringify(report, null, 2));
-} else {
-  console.log(`Checked ${files.length} markdown files under ${path.relative(process.cwd(), ROOT) || "."}`);
-  console.log(`Lessons: ${report.lessons}   Chapters: ${chapters.length}`);
+if (asJson) console.log(JSON.stringify(report, null, 2));
+else {
+  console.log(`${cfg.title}: checked ${files.length} markdown files under ${path.relative(process.cwd(), ROOT) || "."}`);
+  console.log(`Lessons: ${report.lessons}/${LESSONS}   Chapters: ${chapters.length}/${cfg.chapters}`);
   for (const ch of chapters) console.log(`  ${ch.id}: ${ch.coreMinutes} core min`);
   console.log("LO coverage:");
   for (const [lo, list] of Object.entries(loCoverage)) console.log(`  ${lo}: ${list.length ? list.map((n) => `L${n}`).join(", ") : "—"}`);

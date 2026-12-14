@@ -13,14 +13,15 @@ bun run dev        # http://localhost:3000, reloads on code changes
 ```
 
 - Left sidebar: chapters as accordions, sections underneath, with a checkbox per section.
-- Progress is stored in your browser's `localStorage` (key `finlearn:progress:v1`). Storage is per origin, so keep using the same host and port (default 3000) or your checkmarks will not show up.
+- Progress is stored in your browser's `localStorage` (key `storageKey` in `course.config.json`, currently `finlearn:progress:v1`). Storage is per origin, so keep using the same host and port (default 3000) or your checkmarks will not show up.
 - Markdown files are read on every request: edit a file and reload the page.
+- Lesson headers render as an objective callout, fact cards and a study-plan list; exercises written as `(A) …; (B) … Self-check: …` render as numbered steps. YouTube links inside lessons embed inline as a player (several in one block become a carousel).
 
 Other commands:
 
 ```sh
 bun test           # unit tests for content rendering and progress storage
-bun run check      # automated quality checks over trading-plan/ (add -- --json for JSON)
+bun run check      # quality checks over trading-plan/, driven by course.config.json (add -- --json for JSON)
 ```
 
 ## Python exercises (uv)
@@ -39,4 +40,4 @@ Open the `exNN_*.py` files in VS Code to run them cell by cell (`# %%` markers).
 
 ## Build a course on another topic
 
-The agent skill [`.omp/skills/learning-site-builder`](.omp/skills/learning-site-builder/SKILL.md) turns a chat about any topic into a site like this one. It covers the interview, the brief and plan templates, research and writer delegation, and a reusable site template (`template/`) with a configurable checker. Ask your agent to "use the learning-site-builder skill" and name the topic.
+The system agent skill `learning-site-builder` (`~/.skills/learning-site-builder`) turns a chat about any topic into a site like this one. It covers the interview, the brief and plan templates, research and writer delegation, and a reusable site template (`template/`) with a configurable checker. This repo's reader and checker are driven by [`course.config.json`](course.config.json), as in that template. Ask your agent to "use the learning-site-builder skill" and name the topic.

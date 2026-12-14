@@ -1,0 +1,37 @@
+{
+  "title": "finlearn",
+  "storageKey": "finlearn:progress:v1",
+  "contentDir": "trading-plan",
+  "catalogFile": "04_resources_catalog.md",
+  "chapterDir": "02_chapters",
+  "chapters": 10,
+  "lessonsPerChapter": 7,
+  "positions": [
+    { "kind": "study", "cap": 90 },
+    { "kind": "study", "cap": 90 },
+    { "kind": "study", "cap": 90 },
+    { "kind": "study", "cap": 90 },
+    { "kind": "study", "cap": 90 },
+    { "kind": "project", "cap": 180 },
+    { "kind": "review", "cap": 30 }
+  ],
+  "chapterCap": 660,
+  "startDate": "2026-11-18",
+  "outcomes": 10,
+  "idPrefixes": ["BK", "PA", "OF", "CO", "TL", "PF", "AV"],
+  "optionalIdPrefixes": ["AV"],
+  "requiredLabels": [
+    "**Objective:**",
+    "**Learning outcomes:**",
+    "**Difficulty:**",
+    "**Notes (",
+    "**Read (",
+    "**Watch / Listen (",
+    "**Exercise (",
+    "**Trading practice (",
+    "**Journal prompt (",
+    "**Total time:**",
+    "**Sources verified on:**",
+    "**Suggested date:**"
+  ]
+}

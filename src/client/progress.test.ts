@@ -34,10 +34,11 @@ test("chapterCount ignores keys for sections that no longer exist", () => {
   expect(chapterCount(p, ch)).toEqual({ done: 1, total: 2 });
 });
 
-test("save/load round trip through storage", () => {
+test("save/load round trip is isolated per storage key", () => {
   const map = new Map<string, string>();
   const storage = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
   const p = setLast(toggleDone(emptyProgress(), sectionKey("ch", "a")), "ch", "a");
-  saveProgress(storage, p);
-  expect(loadProgress(storage)).toEqual(p);
+  saveProgress(storage, "course-a:progress:v1", p);
+  expect(loadProgress(storage, "course-a:progress:v1")).toEqual(p);
+  expect(loadProgress(storage, "course-b:progress:v1")).toEqual(emptyProgress());
 });

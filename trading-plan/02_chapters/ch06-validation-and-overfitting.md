@@ -126,7 +126,7 @@ A smooth plateau does not prove an edge. It only removes one reason for doubt. A
 
 **Read (≈ 35 min):** [PA-15](../04_resources_catalog.md#pa-15) *… and the Cross-Section of Expected Returns*, Harvey, Liu & Zhu, *Review of Financial Studies* 29(1), 2016 — Abstract, Introduction (pp. 5–7) and §1 "The Search Process" (≈ 35 min) — https://people.duke.edu/~charvey/Research/Published_Papers/P118_and_the_cross.pdf — free (author site)
 
-**Watch / Listen (optional, ≈ 53 min):** [AV-04](../04_resources_catalog.md#av-04) *2017 AFA Presidential Address: The Scientific Outlook in Financial Economics*, Campbell R. Harvey — whole talk (52:42, including an introduction; no timestamps) — https://www.youtube.com/watch?v=_KXyr4l6AG4 — free
+**Watch / Listen (optional, ≈ 53 min):** [AV-04](../04_resources_catalog.md#av-04) *2017 AFA Presidential Address: The Scientific Outlook in Financial Economics*, Campbell R. Harvey — whole talk, including an introduction, no timestamps ([YouTube](https://www.youtube.com/watch?v=_KXyr4l6AG4), 52:42) — free
 
 **Exercise (≈ 25 min):** [`ex08`](../exercises/ex08_validation.py) Part H — Control experiment: searching through pure noise. Read the printed best in-sample Sharpe of 100 zero-edge rules, that rule's out-of-sample Sharpe, and the mean out-of-sample Sharpe of all 100. In a new cell, compute 1 − 0.95**N for N = 12, 35 and 100. Expected output: the `noise:` line in the console. Self-check: in synthetic mode the script asserts that the best in-sample Sharpe exceeds the mean out-of-sample Sharpe. Your three probabilities come to about 0.46, 0.83 and 0.99.
 
